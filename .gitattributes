@@ -1,0 +1,10 @@
+# Normalize to LF in the repository and in the working tree, so the plugin
+# behaves identically on Windows and Linux DSH hosts.
+* text=auto eol=lf
+
+# These are binary or must not be re-encoded.
+*.png binary
+*.jpg binary
+*.webp binary
+*.gif binary
+*.tgz binary

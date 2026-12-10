@@ -1,0 +1,4 @@
+{
+  "title": "模型端点（修复版）",
+  "description": "把当前配置使用的模型发布为 OpenAI 兼容 HTTP 接口，可绑定局域网或公网地址。基于 dsh-model-endpoint 的社区修复版。"
+}

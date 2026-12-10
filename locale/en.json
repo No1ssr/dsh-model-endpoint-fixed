@@ -1,0 +1,4 @@
+{
+  "title": "Model Endpoint (fixed)",
+  "description": "Publishes the model this profile uses as an OpenAI-compatible HTTP endpoint on a LAN or public address. Community fork of dsh-model-endpoint."
+}

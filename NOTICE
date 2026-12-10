@@ -1,0 +1,42 @@
+dsh-model-endpoint-fixed
+========================
+Community fork of dsh-model-endpoint.
+
+Original project
+----------------
+  Name:    dsh-model-endpoint
+  Author:  dsh-model-endpoint contributors
+  Source:  https://github.com/Xxsttb/dsh-model-endpoint
+  License: MIT (see LICENSE)
+  Baseline commit this fork was branched from:
+           4865b8f59d583edbacb1fb99a294fe8110b97f4b
+
+This fork is distributed under the same MIT license as the original. The
+original copyright notice and permission notice are preserved verbatim in
+LICENSE, and the LICENSE file in this repository additionally records the
+fork's own copyright line. Every source file that was modified remains a
+derivative work of the original.
+
+Upstream issues that motivated this fork
+----------------------------------------
+These bug reports were filed against the original project and were not
+addressed upstream at the time of forking. This fork carries the fixes.
+  * Streamed chat completions re-sent `function.name` on every tool-call
+    delta, so spec-compliant clients concatenated the name into a single
+    string such as "BashBashBash" and rejected the call as an unknown tool.
+  * The endpoint rejected every OpenAI `image_url` content part with
+    HTTP 400 "this endpoint serves text-only models", even when the
+    selected model accepts image input.
+
+Scope of the fork
+-----------------
+  * The behaviour of the original plugin is otherwise unchanged.
+  * No telemetry, credentials, logs, or machine-specific data are
+    included in this package.
+  * Two bugs are fixed; see CHANGELOG.md for the exact changes.
+
+Trademarks and affiliation
+--------------------------
+This fork is not affiliated with, endorsed by, or sponsored by the original
+author. The original plugin name is used only to describe provenance, as
+required by common open-source attribution practice.

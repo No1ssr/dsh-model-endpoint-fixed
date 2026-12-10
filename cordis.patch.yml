@@ -1,0 +1,11 @@
+# dsh-model-endpoint-fixed: profile layer.
+#
+# This is a community fork of dsh-model-endpoint (see NOTICE / README for
+# attribution). The plugin name and the profile entry id both carry the
+# `-fixed` suffix so this fork can be installed alongside the original plugin
+# without colliding on the profile entry id, which is also the settings
+# namespace. The id below is what the endpoint's settings page reads and
+# writes; leave it alone unless you mean to reset its saved values.
+- insert:
+    - id: model-endpoint-fixed
+      name: 'dsh-model-endpoint-fixed'
