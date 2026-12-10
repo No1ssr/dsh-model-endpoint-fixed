@@ -4,6 +4,33 @@ All notable changes to this fork are documented here. This project follows
 the spirit of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-10
+
+### Added
+
+- **Update check in the settings page.** A new panel at the bottom of the page
+  compares the commit this install came from with the current commit on the
+  source repository, and reports one of *up to date*, *update available*, or
+  *unknown*. The installed commit is read from the profile's `pnpm-lock.yaml`,
+  where pnpm pins a Git dependency to an exact sha; a plain `pnpm update` never
+  moves that pin, which is why an update needs the specifier resolved again.
+- **Check now button.** Re-asks the repository immediately, bypassing the
+  ten-minute answer cache the page otherwise shares.
+- **Check automatically** (`autoCheckUpdates`, default on). When the settings
+  page opens, one HEAD lookup is made against the public repository. Off leaves
+  the Check button available and stops the page from calling home on its own.
+- **The exact update command**, shown only when an update is available, together
+  with the reminder that DSH must be restarted for new code to load.
+
+### Notes
+
+- The panel reports *unknown* rather than *up to date* when the installed commit
+  cannot be read, and a failed check is shown as a failure. Neither case claims
+  the install is current, because that is the one wrong answer here.
+- No credentials are used and nothing is installed from the page: installing a
+  plugin rewrites the profile's dependency tree and needs a restart, so the
+  panel prints the command instead of half-applying it.
+
 ## [1.1.0] - 2026-12-10
 
 First public release of the community fork `dsh-model-endpoint-fixed`.
