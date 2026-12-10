@@ -145,7 +145,7 @@ dsh plugin --profile web add dsh-model-endpoint-fixed@latest
 dsh plugin --profile web add /absolute/path/to/dsh-model-endpoint-fixed
 # 或者
 pnpm pack --pack-destination dist
-dsh plugin --profile web add /absolute/path/to/dist/dsh-model-endpoint-fixed-1.3.0.tgz
+dsh plugin --profile web add /absolute/path/to/dist/dsh-model-endpoint-fixed-1.3.1.tgz
 ```
 
 插件会自行挂载、启动监听器，并在「设置」下添加一个 **Model endpoint** 页面。除此之外无需

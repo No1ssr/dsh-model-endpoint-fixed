@@ -4,6 +4,26 @@ All notable changes to this fork are documented here. This project follows
 the spirit of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.1] - 2026-12-10
+
+Two comparisons that used to answer "up to date" when the honest answer was
+"something is wrong with the published package".
+
+### Fixed
+
+- **A version newer than the published one no longer reads as current.** When
+  the installed copy is ahead of the registry — a local build, or a release that
+  was never published — the panel reported *up to date*, because `1.4.0 > 1.3.0`
+  and nothing ranked the other way. It now reports **ahead** and says that
+  `@latest` would move backwards.
+- **A staging placeholder is no longer ranked as a release.** A staged
+  `npm publish` reserves the package name with a stub manifest
+  (`version: "0.0.0-stage"`, `stub: true`, no code). Semver ranked that stub
+  below any real version, so a perfectly broken package read as *up to date* —
+  which it did, for real, during this release. A `0.0.0`-with-prerelease version
+  or a manifest that declares `stub: true` is now reported as **placeholder**,
+  naming the actual problem instead of implying the install is fine.
+
 ## [1.3.0] - 2026-12-10
 
 Published to npm, so an update is now a version number rather than a commit.

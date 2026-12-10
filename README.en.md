@@ -173,7 +173,7 @@ From a checkout or a packed tarball, which is what local debugging uses:
 dsh plugin --profile web add /absolute/path/to/dsh-model-endpoint-fixed
 # or
 pnpm pack --pack-destination dist
-dsh plugin --profile web add /absolute/path/to/dist/dsh-model-endpoint-fixed-1.3.0.tgz
+dsh plugin --profile web add /absolute/path/to/dist/dsh-model-endpoint-fixed-1.3.1.tgz
 ```
 
 The plugin mounts itself, starts its listener, and adds a **Model endpoint** page
