@@ -1,6 +1,6 @@
 {
   "name": "dsh-model-endpoint-fixed",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": false,
   "type": "module",
   "description": "Publishes the model this DeepSeek Harness profile is using as an OpenAI-compatible HTTP endpoint, bound to a configurable LAN or public address. Community fork of dsh-model-endpoint with streamed tool-call name and image-input fixes.",
@@ -62,6 +62,13 @@
     "engines": {
       "dsh": ">=0.2.0-rc.2"
     }
+  },
+  "scripts": {
+    "check": "node --check lib/index.js && node --check lib/client.js",
+    "prepublishOnly": "npm run check"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "~4.0.4",

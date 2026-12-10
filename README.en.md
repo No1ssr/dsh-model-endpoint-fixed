@@ -153,13 +153,27 @@ The model decides whether to call a borrowed tool; nothing forces it.
 
 ## Install
 
-From a checkout, or from a packed tarball:
+```sh
+dsh plugin --profile web add dsh-model-endpoint-fixed
+```
+
+Update to a newer version:
 
 ```sh
-dsh plugin --profile desktop add /absolute/path/to/dsh-model-endpoint-fixed
+pnpm update dsh-model-endpoint-fixed   # inside the profile directory
+# or let DSH resolve the specifier again:
+dsh plugin --profile web add dsh-model-endpoint-fixed@latest
+```
+
+Either way, restart DSH for the new code to load.
+
+From a checkout or a packed tarball, which is what local debugging uses:
+
+```sh
+dsh plugin --profile web add /absolute/path/to/dsh-model-endpoint-fixed
 # or
 pnpm pack --pack-destination dist
-dsh plugin --profile desktop add /absolute/path/to/dist/dsh-model-endpoint-fixed-1.1.0.tgz
+dsh plugin --profile web add /absolute/path/to/dist/dsh-model-endpoint-fixed-1.3.0.tgz
 ```
 
 The plugin mounts itself, starts its listener, and adds a **Model endpoint** page
@@ -176,8 +190,23 @@ curl http://127.0.0.1:8787/v1/models
 Uninstall:
 
 ```sh
-dsh plugin --profile desktop remove dsh-model-endpoint-fixed
+dsh plugin --profile web remove dsh-model-endpoint-fixed
 ```
+
+### Versions and updates
+
+Versions follow [SemVer](https://semver.org/). A release point is the Git tag
+`vX.Y.Z`, which is also a
+[GitHub Release](https://github.com/No1ssr/dsh-model-endpoint-fixed/releases).
+
+The **Plugin updates** panel at the bottom of the settings page compares two
+versions: the installed one from this package's `package.json`, and the published
+one from the registry's `latest` dist-tag. It reports one of *up to date*, *an
+update is available*, or *unknown*. It never reports "up to date" when a version
+cannot be read, because that is the one wrong answer here.
+
+A copy installed from Git before this package was published moves to the
+published line with the `@latest` command above.
 
 ### Two things worth knowing
 

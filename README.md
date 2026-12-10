@@ -125,13 +125,27 @@ curl http://127.0.0.1:8787/v1/chat/completions \
 
 ## 安装
 
-从一份检出，或从一个打包好的 tarball：
+```sh
+dsh plugin --profile web add dsh-model-endpoint-fixed
+```
+
+升级到新版本：
 
 ```sh
-dsh plugin --profile desktop add /absolute/path/to/dsh-model-endpoint-fixed
+pnpm update dsh-model-endpoint-fixed   # 在 profile 目录下
+# 或者，让 DSH 重新解析 specifier：
+dsh plugin --profile web add dsh-model-endpoint-fixed@latest
+```
+
+改完都要重启 DSH 才会加载新代码。
+
+也可以从一份检出或 tarball 安装（用于本地调试）：
+
+```sh
+dsh plugin --profile web add /absolute/path/to/dsh-model-endpoint-fixed
 # 或者
 pnpm pack --pack-destination dist
-dsh plugin --profile desktop add /absolute/path/to/dist/dsh-model-endpoint-fixed-1.1.0.tgz
+dsh plugin --profile web add /absolute/path/to/dist/dsh-model-endpoint-fixed-1.3.0.tgz
 ```
 
 插件会自行挂载、启动监听器，并在「设置」下添加一个 **Model endpoint** 页面。除此之外无需
@@ -147,8 +161,19 @@ curl http://127.0.0.1:8787/v1/models
 卸载：
 
 ```sh
-dsh plugin --profile desktop remove dsh-model-endpoint-fixed
+dsh plugin --profile web remove dsh-model-endpoint-fixed
 ```
+
+### 版本与更新
+
+版本遵循 [SemVer](https://semver.org/lang/zh-CN/)，发布点在 Git tag `vX.Y.Z`，同时对应
+一个 [GitHub Release](https://github.com/No1ssr/dsh-model-endpoint-fixed/releases)。
+
+设置页底部的「插件更新」读两个版本号做比较：已安装的来自本包 `package.json`，最新的来自
+registry 的 `latest` dist-tag。它报三种结果 —— 已是最新、有新版本、**无法确定**。读不到
+版本时绝不报「已是最新」，因为那是这里唯一不能错的答案。
+
+早期通过 Git 安装的副本，用上面那条带 `@latest` 的命令即可切到发布线上。
 
 ### 两点值得知道的事
 

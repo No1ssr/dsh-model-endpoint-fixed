@@ -4,6 +4,46 @@ All notable changes to this fork are documented here. This project follows
 the spirit of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-10
+
+Published to npm, so an update is now a version number rather than a commit.
+
+### Changed
+
+- **The plugin is distributed through npm.** `npm install dsh-model-endpoint-fixed`
+  resolves a version, the plugin market lists one, and an update reads
+  `1.2.0 → 1.3.0` instead of two abbreviated commit hashes. The repository
+  remains the source of truth; tags are the release points.
+- **The update panel compares versions.** The installed version comes from this
+  package's own `package.json` and the published one from the registry's
+  `latest` dist-tag. Both sides are versions, so the comparison is semver, and
+  the panel no longer reads the profile lockfile or asks GitHub for a commit.
+- **The update command names a package, not a repository.** It is now
+  `dsh plugin --profile <name> add dsh-model-endpoint-fixed@latest`. A copy
+  installed from Git earlier can move to the published line with it.
+
+### Added
+
+- `prepublishOnly` runs a syntax check on both halves, so a release cannot be
+  cut from a file that does not parse.
+
+### Fixed — corrections to 1.2.0
+
+- **A wrong statement about `pnpm update` is removed.** 1.2.0's panel and
+  changelog said a plain `pnpm update` never moves a Git install. That is false
+  on pnpm 11: for a dependency recorded as `git+https://…#<sha>`,
+  `pnpm update <name>` re-resolves the ref and moves the pin. What does not work
+  is a specifier carrying a `#semver:` fragment, which pnpm reports as
+  "Already up to date" — and which it silently drops from `package.json` on the
+  next `pnpm update` anyway. The misleading hint text is gone.
+- **The `npm` fallback transport could never run on Windows.** The registry
+  lookup falls back to `npm view` when Node's bundled CA set rejects a
+  TLS-inspecting proxy. That fallback spawned `npm` as a bare executable, which
+  Node refuses for a `.cmd` on Windows, so it failed every time with `ENOENT`
+  and the check reported the aggregate failure instead. It now runs the command
+  through a shell, and reports npm's own stderr line instead of only
+  `Command failed`.
+
 ## [1.2.0] - 2026-12-10
 
 ### Added
