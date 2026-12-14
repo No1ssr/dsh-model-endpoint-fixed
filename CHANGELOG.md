@@ -4,6 +4,59 @@ All notable changes to this fork are documented here. This project follows
 the spirit of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-14
+
+### Added
+
+- **Concurrency cap (`maxConcurrentRequests`, settings > Concurrent requests).**
+  The endpoint used to hand every request to the provider the instant it
+  arrived, which is fine until a gateway meters concurrency itself. Some
+  gateways truncate every completion past a fixed number in flight, and over a
+  stream the overflow arrives as an ordinary SSE error frame rather than an
+  HTTP status, so a caller never sees it coming. A positive value now puts a
+  counting gate over the model path — requests beyond the cap
+  wait in a short FIFO queue and continue as slots free up, instead of failing.
+  `0` keeps the historic uncapped behaviour. The settings row reports live
+  running/waiting counts, read from the bound listener.
+- **Model exposure allow list (`restrictModels` + `exposedModels`, settings >
+  Expose only these models).** The endpoint used to publish every model the
+  profile could route to, which is wrong for a shared endpoint: credentials a
+  profile holds for one model would serve another. Turning this on publishes
+  only the checked subset — unchecked models disappear from `/v1/models` and a
+  request naming one is refused. The list is read from the live catalog, so it
+  can only offer models that exist. An id that matches nothing (renamed, or a
+  bare id ambiguous across providers) is reported rather than silently exposing
+  nothing. The restriction is enforced on every route, including the followed
+  selection, so the endpoint can never default to a model it refuses to serve.
+- **Request pacing (`maxRequestsPerMinute`, settings > Request start rate).**
+  A concurrency cap alone does not stop a gateway that meters *rate* rather
+  than simultaneous requests: a batch can sit entirely inside the cap and
+  still trip a per-minute quota. A positive value spaces request starts
+  evenly and makes extra callers wait in FIFO order, so a caller sees a
+  slower answer instead of a failure. Pacing runs before a concurrency slot
+  is taken, so a request waiting for its turn never holds one.
+
+### Fixed
+
+- **A settings change can no longer take the endpoint offline.** Rebinding the
+  listener used to await `server.close()`, which only resolves once every
+  connection has ended. One lingering keep-alive or half-open socket held it
+  open forever, and because rebinds serialize through a single promise chain,
+  the listener never bound again — the endpoint simply disappeared after any
+  settings change, with `/health` reporting `stopped`. Shutdown now stops
+  accepting at once and force-closes surviving sockets after a two-second
+  grace period, so a rebind always completes.
+- **A gateway throttle no longer reports as a 502.** Some adapters raise
+  `RATE_LIMITED` (with a trailing D) while the status-code table only knew
+  `RATE_LIMIT`. The throttling answer therefore fell through to the
+  `upstream_error` default, so a caller's own retry policy never saw a reason
+  to back off; it now maps to `429 rate_limit_exceeded` like the other spelling.
+- **The business status a throttling gateway actually returns also maps to 429.**
+  In practice the refusal arrives as a forwarded business code (for example
+  `APIG.0203`), which the adapter classifies as a server fault, so it reached
+  callers as `502 upstream_error` and suppressed their backoff. That code now
+  maps to `429 rate_limit_exceeded` as well.
+
 ## [1.3.1] - 2026-12-10
 
 Two comparisons that used to answer "up to date" when the honest answer was

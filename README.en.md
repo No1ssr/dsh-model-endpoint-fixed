@@ -50,6 +50,7 @@ Also served, on the Harness web server rather than this endpoint:
 | `GET /plugins/model-endpoint-fixed/models` | The status document plus the reachable-model catalog. |
 | `GET /plugins/model-endpoint-fixed/efforts?provider=&model=` | The reasoning efforts that route declares, for the settings dropdown. |
 | `GET /plugins/model-endpoint-fixed/tools` | Every registered tool with its switch state, for the settings page. |
+| `GET /plugins/model-endpoint-fixed/exposure` | Every routable model with whether it is exposed, plus the current mode and any configured id that matches nothing. Deliberately **not** filtered by the allow list: the page is choosing what to expose, so filtering would hide the choices. |
 
 ### Model resolution
 
@@ -238,6 +239,9 @@ Settings → **Model endpoint**.
 | Extra system prompt | empty | Prepended only for requests that carry no system message of their own. |
 | Default max output tokens | `8192` | Applied when a request omits `max_tokens`. `0` means no ceiling of this endpoint's own — the request goes out without a `maxTokens` field and the provider applies its model's own limit. |
 | Request timeout (ms) | `600000` | Upper bound for one completion, including streaming. |
+| Concurrent requests | `0` | How many completions may be inside the model path at once. `0` means no limit of this endpoint's own, so every request reaches the provider immediately. A positive number is a real gate: requests beyond it **wait in a queue** instead of failing, and continue as slots free up. Set it only when the gateway meters concurrency itself — some gateways truncate anything past a fixed number in flight, and over a stream the overflow arrives as an error frame with no HTTP status, so a caller never sees it coming. The row shows live running/waiting counts. |
+| Request start rate (per minute) | `0` | `0` means no pacing. A concurrency cap alone does not stop a gateway that meters **rate**: a batch can sit entirely inside the cap and still trip a per-minute quota. A positive number spaces request starts evenly (one every `60000/N` ms) and makes extra callers wait in FIFO order, so a caller sees a slower answer instead of a failure. Pacing happens **before** a concurrency slot is taken, so a request waiting for its turn never holds one. |
+| Expose only these models | Off | Off serves every model this profile can route to. On serves only the checked subset: unchecked models vanish from `/v1/models`, and naming one returns 404 saying it exists but is not exposed. This is the control for a shared endpoint — credentials the profile holds for other models never reach it. The list is read from the live catalog, so only models that actually exist can be checked; enabling it with an empty list seeds it with everything rather than blacking the endpoint out. |
 | Allowed browser origin | `*` | Sent as `Access-Control-Allow-Origin`. |
 | Lend this profile's tools | off | Hand the model the Harness tools switched on below, and run them here. |
 | (per tool) | off | One switch per registered tool. Only tools that are on are sent. |
